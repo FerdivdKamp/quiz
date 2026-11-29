@@ -1,6 +1,6 @@
 # Christmas Gameshow
 
-A local, host-operated gameshow for two teams. This initial scaffold establishes the project and architecture; game mechanics and synchronization are future steps.
+A local, host-operated gameshow for two teams. The Family Feud rehearsal game supports host-operated rounds and synchronized contestant displays.
 
 ## Requirements
 
@@ -18,12 +18,12 @@ See [architecture](docs/architecture.md) for decisions and planned boundaries.
 
 ## Shared engine checks
 
-Run `dotnet run --project src/backend/Gameshow.Checks` from the repository root to exercise the current engine foundation. The browser screens remain placeholders.
+Run `dotnet run --project src/backend/Gameshow.Checks` from the repository root to exercise the current engine foundation. The checks also exercise Family Feud rules.
 
 ## Try synchronization
 
-Open `/host` and `/contestant` in separate browser windows or devices. Change the presentation stage or adjust a score on the host; connected contestant screens update immediately. Refresh a screen to receive the current session again. These controls demonstrate synchronization; Family Feud is not implemented yet. Session state is currently in memory and resets when the service restarts. Both hub endpoints are unauthenticated, so anyone on the trusted network who can reach the service can access host controls.
+Open `/host` and `/contestant` in separate browser windows or devices. Change the presentation stage or adjust a score on the host; connected contestant screens update immediately. Refresh a screen to receive the current session again. Use the host controls to reveal the question, select the face-off winner, reveal answers, register strikes and award the round. Session state is currently in memory and resets when the service restarts. Both hub endpoints are unauthenticated, so anyone on the trusted network who can reach the service can access host controls.
 
 ## Rehearsal questions
 
-Three placeholder rounds and a show configuration are in `content/`. See [the content format](docs/content-format.md). These examples are not loaded by the application yet.
+Three placeholder rounds and a show configuration are in `content/`. See [the content format](docs/content-format.md). The Family Feud round file is loaded by the application; rebuild the API after editing it. The show configuration is an example and is not loaded yet.
