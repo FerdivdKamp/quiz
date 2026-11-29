@@ -1,0 +1,16 @@
+﻿# .NET build outputs
+**/bin/
+**/obj/
+.vs/
+
+# Frontend dependencies and generated assets
+**/node_modules/
+src/backend/Gameshow.Api/wwwroot/
+
+# Local environment and editor files
+.env
+.env.*
+!.env.example
+.vscode/
+*.user
+*.suo

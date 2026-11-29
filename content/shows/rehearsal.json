@@ -1,0 +1,16 @@
+{
+  "id": "christmas-rehearsal",
+  "title": "Christmas Gameshow Rehearsal",
+  "teams": [
+    { "id": "online", "name": "Team Online", "color": "#4d9de0" },
+    { "id": "local", "name": "Team Local", "color": "#e66b68" }
+  ],
+  "games": [
+    {
+      "id": "family-feud-rehearsal",
+      "format": "family-feud",
+      "contentFile": "../games/family-feud/rehearsal.json",
+      "scoreWeight": 1
+    }
+  ]
+}

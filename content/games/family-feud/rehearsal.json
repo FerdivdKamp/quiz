@@ -1,0 +1,41 @@
+{
+  "rounds": [
+    {
+      "id": "christmas-tree",
+      "question": "Name something people put on a Christmas tree.",
+      "multiplier": 1,
+      "maxStrikes": 3,
+      "answers": [
+        { "id": "baubles", "text": "Baubles", "points": 35 },
+        { "id": "lights", "text": "Lights", "points": 30 },
+        { "id": "star", "text": "A star", "points": 20 },
+        { "id": "tinsel", "text": "Tinsel", "points": 15 }
+      ]
+    },
+    {
+      "id": "snow-day",
+      "question": "Name something you might do on a snowy day.",
+      "multiplier": 1,
+      "maxStrikes": 3,
+      "answers": [
+        { "id": "snowman", "text": "Build a snowman", "points": 40 },
+        { "id": "sledding", "text": "Go sledding", "points": 25 },
+        { "id": "snowball-fight", "text": "Have a snowball fight", "points": 20 },
+        { "id": "hot-chocolate", "text": "Drink hot chocolate", "points": 15 }
+      ]
+    },
+    {
+      "id": "holiday-dinner",
+      "question": "Name something you might find on a holiday dinner table.",
+      "multiplier": 2,
+      "maxStrikes": 3,
+      "answers": [
+        { "id": "potatoes", "text": "Potatoes", "points": 30 },
+        { "id": "roast", "text": "A roast", "points": 25 },
+        { "id": "vegetables", "text": "Vegetables", "points": 20 },
+        { "id": "gravy", "text": "Gravy", "points": 15 },
+        { "id": "candles", "text": "Candles", "points": 10 }
+      ]
+    }
+  ]
+}
