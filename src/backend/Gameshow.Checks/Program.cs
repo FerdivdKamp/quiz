@@ -1,4 +1,5 @@
 using Gameshow.Core;
+using Gameshow.Games.FamilyFeud;
 
 static void Check(bool condition, string message)
 {
@@ -29,6 +30,26 @@ Throws<KeyNotFoundException>(() => session.AdjustScore("missing", 1));
 Throws<ArgumentException>(() => new GameRegistry([new ExampleModule(), new ExampleModule()]));
 Throws<ArgumentException>(() => new GameshowSession([new Team("x", "X", "red"), new Team("x", "Y", "blue")], registry));
 Check(session.Snapshot.ActiveFormatId == "example", "Invalid commands do not change state");
-Console.WriteLine("Shared engine checks passed.");
+var game = new FamilyFeudGame(Path.Combine(AppContext.BaseDirectory, "rehearsal.json"), ["online", "local"]);
+Check(game.Public().Question is null && game.Public().Answers.All(a => a.Text is null && a.Points is null), "Public secrets hidden");
+Throws<InvalidOperationException>(() => game.Reveal("baubles"));
+game.RevealQuestion(); game.SelectTeam("online"); game.Reveal("baubles");
+Check(game.State.Pool == 35, "Correct answer points");
+Throws<InvalidOperationException>(() => game.Reveal("baubles"));
+game.Strike(); game.Strike(); game.Strike();
+Check(game.State.Phase == "Steal" && game.State.Strikes == 3, "Maximum strikes");
+Throws<InvalidOperationException>(() => game.Strike());
+game.Steal("lights");
+Check(game.State.Winner == "local" && game.State.Pool == 65, "Successful steal");
+var feudSession = new GameshowSession([new Team("online", "Online", "blue"), new Team("local", "Local", "red")], registry);
+game.Award(feudSession);
+Check(feudSession.Snapshot.Teams[1].Score == 65, "Award points");
+Throws<InvalidOperationException>(() => game.Award(feudSession));
+game.RevealRemaining(); Check(game.State.Pool == 65 && feudSession.Snapshot.Teams[1].Score == 65, "Reveal remaining does not score");
+game.Next(); game.RevealQuestion(); game.SelectTeam("online"); game.Reveal("snowman"); game.Strike(); game.Strike(); game.Strike(); game.Steal(null);
+Check(game.State.Winner == "online" && game.State.Pool == 40, "Unsuccessful steal"); game.Award(feudSession); game.Next();
+game.RevealQuestion(); game.SelectTeam("online"); game.Reveal("potatoes"); game.Strike(); game.Strike(); game.Strike(); game.Steal(null); game.Award(feudSession);
+Check(feudSession.Snapshot.Teams[0].Score == 100, "Multiplier");
+Console.WriteLine("Shared engine and Family Feud checks passed.");
 
 sealed class ExampleModule : IGameModule { public string FormatId => "example"; }

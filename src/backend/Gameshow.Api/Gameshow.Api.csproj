@@ -6,5 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Gameshow.Core/Gameshow.Core.csproj" />
+      <ProjectReference Include="../Gameshow.Games/FamilyFeud/FamilyFeud.csproj" />
+    <Content Include="../../../content/games/family-feud/rehearsal.json" Link="content/rehearsal.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
