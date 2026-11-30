@@ -1,6 +1,6 @@
 # Christmas Gameshow
 
-A local, host-operated gameshow for two teams. The Family Feud rehearsal game supports host-operated rounds and synchronized contestant displays.
+A local, host-operated gameshow for two teams. The Family Feud and Jeopardy rehearsal games support host-operated play and synchronized contestant displays.
 
 ## Requirements
 
@@ -22,8 +22,28 @@ Run `dotnet run --project src/backend/Gameshow.Checks` from the repository root 
 
 ## Try synchronization
 
-Open `/host` and `/contestant` in separate browser windows or devices. Change the presentation stage or adjust a score on the host; connected contestant screens update immediately. Refresh a screen to receive the current session again. Use the host controls to reveal the question, select the face-off winner, reveal answers, register strikes and award the round. Session state is currently in memory and resets when the service restarts. Both hub endpoints are unauthenticated, so anyone on the trusted network who can reach the service can access host controls.
+Open `/host` and `/contestant` in separate browser windows or devices. Change the presentation stage or adjust a score on the host; connected contestant screens update immediately. Refresh a screen to receive the current session again. Use the host controls to reveal the question, select the face-off winner, reveal answers, register strikes and award the round. The server restores the current session and undo history after a restart. Both hub endpoints are unauthenticated, so anyone on the trusted network who can reach the service can access host controls.
 
 ## Rehearsal questions
 
 Three placeholder rounds and a show configuration are in `content/`. See [the content format](docs/content-format.md). The Family Feud round file is loaded by the application; rebuild the API after editing it. The show configuration is an example and is not loaded yet.
+
+## Session recovery and sound
+
+Each accepted host action is saved in a local, versioned JSON log at `%LOCALAPPDATA%/ChristmasGameshow/session.json` on Windows. The server replays it on startup, including undo history. Set `Gameshow__SavePath` to choose another location. Keep this file private: it contains answer IDs and host actions. The save includes hashes of the game content; if the content changes or the log is invalid, startup fails rather than silently losing progress. To start a new show, stop the server and move or rename the saved session file. Keep the old file and matching content if you may want to restore it later.
+
+On the contestant display, select **Enable audio** after opening the page, adjust the sound volume, and use **Fullscreen** for the television. Short original tones accompany live actions; reconnecting or restarting does not replay old cues. Sound and effects are initial placeholders, not the complete presentation system described in the prompt.
+
+To exercise persistence, build the frontend and API, then run `node persistence-check.mjs` from `src/frontend`. The check uses an isolated temporary save.
+
+## Jeopardy rehearsal
+
+Choose **Jeopardy** in the host's Quiz dropdown. The host selects a category and point value, reads the clue, then records a team's correct or incorrect response. An incorrect response deducts the clue value and allows the other team to try; a correct response adds the value and reveals the answer. Alternatively, reveal the answer without awarding points, then close the clue to return to the grid. Each team may attempt a clue once. Manual score corrections and undo remain available.
+
+Switching quizzes preserves each game's progress and the shared scores. The Jeopardy board contains placeholder clues from `content/games/jeopardy/rehearsal.json`; it is a basic rehearsal game without Daily Doubles, wagering or timers. Unselected clues and unrevealed answers are not sent to contestant displays.
+
+## Trivia Pursuit rehearsal
+
+Select **Trivia Pursuit** in the host Quiz dropdown. Before rolling, choose the starting team, question limit and the two bonus amounts, then apply any changes. The defaults are 12 questions, 10 points when the winner is ahead or tied on overall score, and 30 points when the winner is behind. The host rolls the six-colour die and marks each answer correct or incorrect. Correct answers keep the turn and earn the colour if it is missing. An incorrect answer passes the turn; if the team already owned that colour, it loses the piece. All six pieces win immediately; otherwise the most pieces at the question limit wins. Equal pieces at the limit result in a tie with no bonus.
+
+The host explicitly awards the winner's bonus; the overall scores at that moment determine which amount applies. The award and die results are saved and can be undone. Select **Start new round** to reset the pies while retaining the configured limit and bonuses. The local placeholder content is in `content/games/trivia/rehearsal.json`. It has only two example questions per category and cycles through them when a category is rolled more often.

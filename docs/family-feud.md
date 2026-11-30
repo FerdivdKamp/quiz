@@ -4,4 +4,4 @@ Open `/host` and `/contestant` on separate devices. Reveal the question, select 
 
 The host may remove a strike, override the winner before awarding, reveal remaining answers without adding points, and undo actions. Awarding applies the round multiplier exactly once. Proceed to the next round after awarding. Scores can also be adjusted manually.
 
-The round state and undo history currently live in memory: refreshing a browser resynchronizes, but restarting the server resets the game. The game reads the rehearsal round file; the example show configuration and score weighting are not yet wired up. Audio, persistence, final celebrations and the remaining presentation stages are future work.
+The action log restores round state, scores and undo history after a server restart; refreshing a browser resynchronizes. The game reads the rehearsal round file; the example show configuration and score weighting are not yet wired up. Final celebrations and the remaining presentation stages are future work.

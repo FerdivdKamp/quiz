@@ -7,6 +7,10 @@
   <ItemGroup>
     <ProjectReference Include="../Gameshow.Core/Gameshow.Core.csproj" />
       <ProjectReference Include="../Gameshow.Games/FamilyFeud/FamilyFeud.csproj" />
+      <ProjectReference Include="../Gameshow.Games/Jeopardy/Jeopardy.csproj" />
+      <ProjectReference Include="../Gameshow.Games/Trivia/Trivia.csproj" />
     <Content Include="../../../content/games/family-feud/rehearsal.json" Link="content/rehearsal.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../../content/games/jeopardy/rehearsal.json" Link="content/jeopardy.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../../content/games/trivia/rehearsal.json" Link="content/trivia.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
