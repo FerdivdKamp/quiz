@@ -6,4 +6,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="../Gameshow.Core/Gameshow.Core.csproj" /><ProjectReference Include="../Gameshow.Games/FamilyFeud/FamilyFeud.csproj" /><Content Include="../../../content/games/family-feud/rehearsal.json" Link="rehearsal.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../Gameshow.Games/Jeopardy/Jeopardy.csproj" /><Content Include="../../../content/games/jeopardy/rehearsal.json" Link="jeopardy.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../Gameshow.Games/Trivia/Trivia.csproj" /><Content Include="../../../content/games/trivia/rehearsal.json" Link="trivia.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
 </Project>

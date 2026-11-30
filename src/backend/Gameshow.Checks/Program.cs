@@ -1,5 +1,7 @@
 using Gameshow.Core;
 using Gameshow.Games.FamilyFeud;
+using Gameshow.Games.Jeopardy;
+using Gameshow.Games.Trivia;
 
 static void Check(bool condition, string message)
 {
@@ -50,6 +52,42 @@ game.Next(); game.RevealQuestion(); game.SelectTeam("online"); game.Reveal("snow
 Check(game.State.Winner == "online" && game.State.Pool == 40, "Unsuccessful steal"); game.Award(feudSession); game.Next();
 game.RevealQuestion(); game.SelectTeam("online"); game.Reveal("potatoes"); game.Strike(); game.Strike(); game.Strike(); game.Steal(null); game.Award(feudSession);
 Check(feudSession.Snapshot.Teams[0].Score == 100, "Multiplier");
-Console.WriteLine("Shared engine and Family Feud checks passed.");
+var jeopardy = new JeopardyGame(Path.Combine(AppContext.BaseDirectory, "jeopardy.json"), ["online", "local"]);
+var quizScores = new GameshowSession([new Team("online", "Online", "blue"), new Team("local", "Local", "red")], registry);
+Check(!System.Text.Json.JsonSerializer.Serialize(jeopardy.Public()).Contains("Snow"), "Unselected clues stay private");
+jeopardy.Select("winter-100");
+Check(jeopardy.Public().Current?.Answer is null && jeopardy.Host().Answer == "Snow", "Answer is private");
+jeopardy.Score(quizScores, "online", false);
+Check(quizScores.Snapshot.Teams[0].Score == -100, "Incorrect answer deducts value");
+Throws<InvalidOperationException>(() => jeopardy.Score(quizScores, "online", false));
+jeopardy.Score(quizScores, "local", true);
+Check(quizScores.Snapshot.Teams[1].Score == 100 && jeopardy.Public().Current?.Answer == "Snow", "Correct answer scores and reveals");
+Throws<InvalidOperationException>(() => jeopardy.Score(quizScores, "local", true));
+jeopardy.Close();
+Throws<InvalidOperationException>(() => jeopardy.Select("winter-100"));
+var triviaPath = Path.Combine(AppContext.BaseDirectory, "trivia.json");
+var trivia = new TriviaGame(triviaPath, ["online", "local"]);
+trivia.Configure(4, 10, 30, "online");
+trivia.Roll("blue");
+Check(trivia.Public().Answer is null && trivia.Host().Answer == "Paris", "Trivia answer remains private");
+trivia.Answer(true);
+Check(trivia.State.Pieces[0].Contains("blue") && trivia.State.ActiveTeam == "online", "Correct answer earns a piece and keeps turn");
+trivia.Roll("blue"); trivia.Answer(false);
+Check(trivia.State.Pieces[0].Length == 0 && trivia.State.ActiveTeam == "local", "Incorrect repeat loses piece and passes turn");
+trivia.Roll("green"); trivia.Answer(true); trivia.Roll("pink"); trivia.Answer(true);
+Check(trivia.State.Phase == "Complete" && trivia.State.Winner == "local", "Question limit selects leader");
+var triviaScores = new GameshowSession([new Team("online", "Online", "blue", 100), new Team("local", "Local", "red", 20)], registry);
+trivia.Award(triviaScores);
+Check(triviaScores.Snapshot.Teams[1].Score == 50 && trivia.State.AwardedPoints == 30, "Trailing winner receives catch-up bonus");
+Throws<InvalidOperationException>(() => trivia.Award(triviaScores));
+var tied = new TriviaGame(triviaPath, ["online", "local"]); tied.Configure(2, 10, 30, "online"); tied.Roll("blue"); tied.Answer(false); tied.Roll("green"); tied.Answer(false);
+Check(tied.State.Tie && tied.State.Winner is null && tied.State.Phase == "Complete", "Tied piece totals end in a tie");
+Throws<InvalidOperationException>(() => tied.Award(triviaScores));
+var sweep = new TriviaGame(triviaPath, ["online", "local"]);
+foreach (var color in new[] { "blue", "pink", "yellow", "purple", "green", "orange" }) { sweep.Roll(color); sweep.Answer(true); }
+Check(sweep.State.Phase == "Complete" && sweep.State.Winner == "online" && sweep.State.Answered == 6, "Six colors win immediately");
+var leadingScores = new GameshowSession([new Team("online", "Online", "blue", 100), new Team("local", "Local", "red", 20)], registry);
+sweep.Award(leadingScores); Check(leadingScores.Snapshot.Teams[0].Score == 110, "Leading winner receives smaller bonus");
+Console.WriteLine("Shared engine and game logic checks passed.");
 
 sealed class ExampleModule : IGameModule { public string FormatId => "example"; }

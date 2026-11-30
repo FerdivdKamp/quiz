@@ -2,10 +2,20 @@
 **/bin/
 **/obj/
 .vs/
+**/TestResults/
+**/coverage/
+*.tsbuildinfo
 
 # Frontend dependencies and generated assets
 **/node_modules/
 src/backend/Gameshow.Api/wwwroot/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local session data when Gameshow__SavePath points into the project
+/data/
 
 # Local environment and editor files
 .env

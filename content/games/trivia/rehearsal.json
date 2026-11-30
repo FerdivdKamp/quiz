@@ -1,0 +1,11 @@
+﻿{
+  "questionLimit": 12,
+  "categories": [
+    { "id": "blue", "name": "Geography", "color": "#3289e3", "questions": [{ "question": "What is the capital of France?", "answer": "Paris" }, { "question": "Which ocean borders California?", "answer": "Pacific Ocean" }] },
+    { "id": "pink", "name": "Entertainment", "color": "#e95a9d", "questions": [{ "question": "How many strings does a standard violin have?", "answer": "Four" }, { "question": "What is the name of a story told on stage?", "answer": "A play" }] },
+    { "id": "yellow", "name": "History", "color": "#efc83f", "questions": [{ "question": "Which ancient civilisation built the pyramids at Giza?", "answer": "Ancient Egyptians" }, { "question": "In which century did the first Moon landing take place?", "answer": "20th century" }] },
+    { "id": "purple", "name": "Arts", "color": "#9c63db", "questions": [{ "question": "What do you call a painting of a person?", "answer": "A portrait" }, { "question": "How many lines are in a traditional haiku?", "answer": "Three" }] },
+    { "id": "green", "name": "Science", "color": "#4bb977", "questions": [{ "question": "What planet do we live on?", "answer": "Earth" }, { "question": "What is H2O commonly called?", "answer": "Water" }] },
+    { "id": "orange", "name": "Sports", "color": "#ef8a3e", "questions": [{ "question": "How many rings are on the Olympic flag?", "answer": "Five" }, { "question": "In which sport would you use a shuttlecock?", "answer": "Badminton" }] }
+  ]
+}

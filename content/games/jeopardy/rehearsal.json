@@ -1,0 +1,19 @@
+﻿{
+  "categories": [
+    { "name": "Winter", "clues": [
+      { "id": "winter-100", "value": 100, "clue": "This frozen precipitation forms six-sided crystals.", "answer": "Snow" },
+      { "id": "winter-200", "value": 200, "clue": "This animal is known for pulling a sleigh.", "answer": "Reindeer" },
+      { "id": "winter-300", "value": 300, "clue": "Water becomes this at zero degrees Celsius.", "answer": "Ice" }
+    ]},
+    { "name": "Around the world", "clues": [
+      { "id": "world-100", "value": 100, "clue": "This city is home to the Eiffel Tower.", "answer": "Paris" },
+      { "id": "world-200", "value": 200, "clue": "This country is famous for tulips and windmills.", "answer": "The Netherlands" },
+      { "id": "world-300", "value": 300, "clue": "This is the largest ocean on Earth.", "answer": "Pacific Ocean" }
+    ]},
+    { "name": "Food", "clues": [
+      { "id": "food-100", "value": 100, "clue": "This fruit is traditionally dried to make a raisin.", "answer": "Grape" },
+      { "id": "food-200", "value": 200, "clue": "This grain is used to make risotto.", "answer": "Rice" },
+      { "id": "food-300", "value": 300, "clue": "This spice comes from the bark of a tree.", "answer": "Cinnamon" }
+    ]}
+  ]
+}

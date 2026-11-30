@@ -66,6 +66,12 @@ public sealed class FamilyFeudGame : IGameModule
         State = State with { Awarded = true };
     }
     public void Next() { Require(State.Phase == "Result" && State.Awarded && State.RoundIndex + 1 < rounds.Length, "No next round is available."); State = NewRound(State.RoundIndex + 1); }
+    public void SelectRound(int round)
+    {
+        Require(round >= 1 && round <= rounds.Length, "Unknown round.");
+        Require(round - 1 != State.RoundIndex, "This round is already active.");
+        State = NewRound(round - 1);
+    }
     public PublicFeud Public() => new(State.RoundIndex + 1, rounds.Length, State.Phase, State.Phase == "Introduction" ? null : Current.Question, Current.Multiplier, Current.MaxStrikes, State.ActiveTeam, State.Strikes, State.Pool, State.Winner, State.Awarded, Current.Answers.Select((a, i) => State.Revealed.Contains(a.Id) ? new PublicAnswer(i + 1, a.Text, a.Points) : new PublicAnswer(i + 1, null, null)).ToArray());
     public HostFeud Host() => new(Public(), Current.Question, Current.Answers.Select(a => new HostAnswer(a.Id, a.Text, a.Points, State.Revealed.Contains(a.Id))).ToArray());
 }
