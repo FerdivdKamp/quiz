@@ -1,6 +1,6 @@
-# Rehearsal content format
+﻿# Rehearsal content format
 
-The examples in `content/shows/rehearsal.json` and `content/games/family-feud/rehearsal.json` illustrate the current rehearsal content format. They are placeholder questions with invented point values, not survey results. The application loads and validates the Family Feud round file at startup. The show file is not yet loaded; team names and score weighting are currently configured in code.
+The examples in `content/shows/rehearsal.json` and `content/games/family-feud/rehearsal.json` illustrate the current rehearsal content format. They are placeholder questions with invented point values, not survey results. The application loads and validates `content/games/family-feud/imported.json` at startup; see the README for Excel import instructions. The show file is not yet loaded; team names and score weighting are currently configured in code.
 
 ## Show file
 
@@ -15,3 +15,4 @@ The examples in `content/shows/rehearsal.json` and `content/games/family-feud/re
 - The round multiplier applies to the accumulated answer points when the round is awarded; the show score weight then converts the awarded game points to overall points.
 
 Keep IDs stable when editing a show in progress. Use valid JSON: strings require double quotes, and trailing commas are not allowed. The current loader requires explicit multipliers and strike limits, and checks the IDs, text and numeric values described above.
+

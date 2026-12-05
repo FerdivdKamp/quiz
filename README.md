@@ -1,4 +1,4 @@
-# Christmas Gameshow
+﻿# Christmas Gameshow
 
 A local, host-operated gameshow for two teams. The Family Feud and Jeopardy rehearsal games support host-operated play and synchronized contestant displays.
 
@@ -26,7 +26,7 @@ Open `/host` and `/contestant` in separate browser windows or devices. Change th
 
 ## Rehearsal questions
 
-Three placeholder rounds and a show configuration are in `content/`. See [the content format](docs/content-format.md). The Family Feud round file is loaded by the application; rebuild the API after editing it. The show configuration is an example and is not loaded yet.
+Three placeholder rounds and a show configuration are in `content/`. See [the content format](docs/content-format.md). The application loads the imported Family Feud round file described below; rebuild the API after editing it. The show configuration is an example and is not loaded yet.
 
 ## Session recovery and sound
 
@@ -47,3 +47,16 @@ Switching quizzes preserves each game's progress and the shared scores. The Jeop
 Select **Trivia Pursuit** in the host Quiz dropdown. Before rolling, choose the starting team, question limit and the two bonus amounts, then apply any changes. The defaults are 12 questions, 10 points when the winner is ahead or tied on overall score, and 30 points when the winner is behind. The host rolls the six-colour die and marks each answer correct or incorrect. Correct answers keep the turn and earn the colour if it is missing. An incorrect answer passes the turn; if the team already owned that colour, it loses the piece. All six pieces win immediately; otherwise the most pieces at the question limit wins. Equal pieces at the limit result in a tie with no bonus.
 
 The host explicitly awards the winner's bonus; the overall scores at that moment determine which amount applies. The award and die results are saved and can be undone. Select **Start new round** to reset the pies while retaining the configured limit and bonuses. The local placeholder content is in `content/games/trivia/rehearsal.json`. It has only two example questions per category and cycles through them when a category is rolled more often.
+
+## Family Feud-vragen importeren
+
+Met Python 3 (standaardbibliotheek, geen extra pakketten) converteer je een Excelbestand vanaf de projectmap:
+
+```powershell
+python tools/import_family_feud.py "question_raw/Family_Feud_Quiz - KF.xlsx" content/games/family-feud/imported.json
+```
+
+Het eerste werkblad moet de kolommen `Ronde`, `Vraag`, `Antwoord` en `Punten` bevatten. Herhaal de ronde en vraag op iedere antwoordrij; antwoorden blijven in de volgorde van het werkblad. Iedere ronde krijgt multiplier 1 en maximaal 3 fouten. De importer controleert de gegevens en schrijft pas na een geslaagde controle het JSON-bestand. Rondenamen en antwoordvolgorde bepalen de IDs: wijzig die niet tijdens een lopende sessie. Herbouw de API na het importeren. De applicatie gebruikt het geÃ¯mporteerde bestand; een bestaande opgeslagen sessie met andere inhoud moet eerst worden verplaatst of hernoemd, zoals beschreven bij session recovery.
+
+Test de importer met `python -m unittest discover -s tools -p "test_*.py"`.
+

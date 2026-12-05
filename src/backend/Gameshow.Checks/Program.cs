@@ -1,4 +1,4 @@
-using Gameshow.Core;
+﻿using Gameshow.Core;
 using Gameshow.Games.FamilyFeud;
 using Gameshow.Games.Jeopardy;
 using Gameshow.Games.Trivia;
@@ -52,6 +52,8 @@ game.Next(); game.RevealQuestion(); game.SelectTeam("online"); game.Reveal("snow
 Check(game.State.Winner == "online" && game.State.Pool == 40, "Unsuccessful steal"); game.Award(feudSession); game.Next();
 game.RevealQuestion(); game.SelectTeam("online"); game.Reveal("potatoes"); game.Strike(); game.Strike(); game.Strike(); game.Steal(null); game.Award(feudSession);
 Check(feudSession.Snapshot.Teams[0].Score == 100, "Multiplier");
+var imported = new FamilyFeudGame(Path.Combine(AppContext.BaseDirectory, "imported.json"), ["online", "local"]);
+Check(imported.Host().Answers.Length == 6 && imported.Host().Answers[0].Text == "Kerstballen" && imported.Public().Answers.All(a => a.Text is null && a.Points is null), "Imported answers load and stay private");
 var jeopardy = new JeopardyGame(Path.Combine(AppContext.BaseDirectory, "jeopardy.json"), ["online", "local"]);
 var quizScores = new GameshowSession([new Team("online", "Online", "blue"), new Team("local", "Local", "red")], registry);
 Check(!System.Text.Json.JsonSerializer.Serialize(jeopardy.Public()).Contains("Snow"), "Unselected clues stay private");
@@ -91,3 +93,4 @@ sweep.Award(leadingScores); Check(leadingScores.Snapshot.Teams[0].Score == 110, 
 Console.WriteLine("Shared engine and game logic checks passed.");
 
 sealed class ExampleModule : IGameModule { public string FormatId => "example"; }
+
