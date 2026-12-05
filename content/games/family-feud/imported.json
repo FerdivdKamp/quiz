@@ -1,0 +1,42 @@
+{
+  "rounds": [
+    {
+      "id": "ronde-1",
+      "question": "Noem iets wat je in een kerstboom kunt hangen.",
+      "multiplier": 1,
+      "maxStrikes": 3,
+      "answers": [
+        {
+          "id": "answer-1",
+          "text": "Kerstballen",
+          "points": 35
+        },
+        {
+          "id": "answer-2",
+          "text": "Lampjes",
+          "points": 25
+        },
+        {
+          "id": "answer-3",
+          "text": "Slingers",
+          "points": 15
+        },
+        {
+          "id": "answer-4",
+          "text": "Een piek",
+          "points": 10
+        },
+        {
+          "id": "answer-5",
+          "text": "Engeltjes",
+          "points": 8
+        },
+        {
+          "id": "answer-6",
+          "text": "Chocolade / snoep",
+          "points": 7
+        }
+      ]
+    }
+  ]
+}
