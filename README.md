@@ -36,6 +36,9 @@ On the contestant display, select **Enable audio** after opening the page, adjus
 
 To exercise persistence, build the frontend and API, then run `node persistence-check.mjs` from `src/frontend`. The check uses an isolated temporary save.
 
+Getting rid of old session:
+`Rename-Item "$env:LOCALAPPDATA\ChristmasGameshow\session.json" "session-oud.json"`
+
 ## Jeopardy rehearsal
 
 Choose **Jeopardy** in the host's Quiz dropdown. The host selects a category and point value, reads the clue, then records a team's correct or incorrect response. An incorrect response deducts the clue value and allows the other team to try; a correct response adds the value and reveals the answer. Alternatively, reveal the answer without awarding points, then close the clue to return to the grid. Each team may attempt a clue once. Manual score corrections and undo remain available.
