@@ -16,6 +16,8 @@ function Screen({ host }: { host: boolean }) {
   const [snapshot, setSnapshot] = useState<Session | null>(null);
   const [privateState, setPrivateState] = useState<HostState | null>(null);
   const [error, setError] = useState('');
+  const [recoveryRequired, setRecoveryRequired] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
   const [selectedRound, setSelectedRound] = useState('1');
   const [audioEnabled, setAudioEnabled] = useState(false);
   const [volume, setVolume] = useState(0.5);
@@ -43,17 +45,22 @@ function Screen({ host }: { host: boolean }) {
   const [connection] = useState(() => new HubConnectionBuilder().withUrl(`/hubs/${host ? 'host' : 'contestant'}`).withAutomaticReconnect({ nextRetryDelayInMilliseconds: () => 2000 }).configureLogging(LogLevel.Warning).build());
   useEffect(() => {
     let stopped = false; let timer: ReturnType<typeof setTimeout> | undefined;
-    connection.on('Presentation', (name: string) => { setCue({ name, id: Date.now(), ranks: newlyRevealed.current }); playCue(name); });
-    connection.on('Snapshot', (value: Session | HostState) => { const next = 'session' in value ? value.session : value; const old = previousBoard.current; newlyRevealed.current = old && old.round === next.feud.round ? next.feud.answers.filter(a => a.text !== null && old.answers.find(b => b.rank === a.rank)?.text === null).map(a => a.rank) : []; previousBoard.current = next.feud; setSnapshot(next); if ('session' in value) setPrivateState(value); });
+    connection.on('Presentation', (name: string) => { setCue({ name, id: Date.now(), ranks: newlyRevealed.current }); if (host) playCue(name); });
+    connection.on('RecoveryRequired', () => { setSnapshot(null); setPrivateState(null); setRecoveryRequired(true); });
+    connection.on('SessionUnavailable', () => { setSnapshot(null); setUnavailable(true); });
+    connection.on('Snapshot', (value: Session | HostState) => { setRecoveryRequired(false); setUnavailable(false); const next = 'session' in value ? value.session : value; const old = previousBoard.current; newlyRevealed.current = old && old.round === next.feud.round ? next.feud.answers.filter(a => a.text !== null && old.answers.find(b => b.rank === a.rank)?.text === null).map(a => a.rank) : []; previousBoard.current = next.feud; setSnapshot(next); if ('session' in value) setPrivateState(value); });
     connection.onreconnecting(() => setStatus('Reconnecting'));
     connection.onreconnected(() => { setStatus('Connected'); setError(''); });
     connection.onclose(() => { if (!stopped) { setStatus('Disconnected'); timer = setTimeout(start, 2000); } });
     async function start() { if (stopped) return; try { await connection.start(); if (!stopped) setStatus('Connected'); } catch { if (!stopped) timer = setTimeout(start, 2000); } }
-    void start(); return () => { stopped = true; if (timer) clearTimeout(timer); connection.off('Snapshot'); connection.off('Presentation'); void connection.stop(); };
+    void start(); return () => { stopped = true; if (timer) clearTimeout(timer); connection.off('Snapshot'); connection.off('Presentation'); connection.off('RecoveryRequired'); connection.off('SessionUnavailable'); void connection.stop(); };
   }, [connection]);
   async function command(method: string, ...args: (string | number)[]) { try { setError(''); await connection.invoke(method, ...args); } catch (e) { setError(e instanceof Error ? e.message : 'Action failed'); } }
   const board = snapshot?.feud; const enabled = status === 'Connected';
-  return <main className="game-screen">{!host && <div className="display-controls"><button onClick={() => void enableAudio()}>{audioEnabled ? 'Audio enabled' : 'Enable audio'}</button><label>Sound <input type="range" min="0" max="1" step="0.05" value={volume} onChange={e => setVolume(Number(e.target.value))} /></label><button onClick={() => void document.documentElement.requestFullscreen?.()}>Fullscreen</button></div>}{!host && cue?.name === 'Strike' && <div key={cue.id} className="strike-overlay" aria-hidden="true">X</div>}<p className="eyebrow">Christmas Gameshow</p><h1>{snapshot?.activeFormatId === 'jeopardy' ? 'Jeopardy' : snapshot?.activeFormatId === 'trivia' ? 'Trivia Pursuit' : 'Family Feud'}</h1><p className="status" role="status">{status}</p>
+  return <main className="game-screen"><div className="display-controls">{host ? <><button onClick={() => void enableAudio()}>{audioEnabled ? 'Audio enabled' : 'Enable audio'}</button><label>Sound <input type="range" min="0" max="1" step="0.05" value={volume} onChange={e => setVolume(Number(e.target.value))} /></label></> : <button onClick={() => void document.documentElement.requestFullscreen?.()}>Fullscreen</button>}</div>{!host && cue?.name === 'Strike' && <div key={cue.id} className="strike-overlay" aria-hidden="true">X</div>}<p className="eyebrow">Christmas Gameshow</p><h1>{snapshot?.activeFormatId === 'jeopardy' ? 'Jeopardy' : snapshot?.activeFormatId === 'trivia' ? 'Trivia Pursuit' : 'Family Feud'}</h1><p className="status" role="status">{status}</p>
+  {host && recoveryRequired && <section className="host-controls" role="alert"><h2>Saved session does not match</h2><p>The saved session uses a different version or game content. Start a new session to play with the current content. The old session will be kept as a backup.</p><button disabled={!enabled} onClick={() => void command('StartNewSession')}>Start new session</button></section>}
+  {!host && unavailable && <p>Waiting for the host to start a new session.</p>}
+  {error && <p role="alert">{error}</p>}
   {snapshot && board ? <>
     {host && <section className="host-controls navigation"><h2>Show navigation</h2>
       <label>Quiz <select value={snapshot.activeFormatId} disabled={!enabled} onChange={e => void command('SelectFormat', e.target.value)}><option value="family-feud">Family Feud</option><option value="jeopardy">Jeopardy</option><option value="trivia">Trivia Pursuit</option></select></label>
@@ -88,7 +95,7 @@ function Screen({ host }: { host: boolean }) {
     {board.phase === 'Steal' && <button className="danger" disabled={!enabled} onClick={() => void command('StealFailure')}>Steal unsuccessful</button>}
     {board.phase === 'Result' && <><button disabled={!enabled} onClick={() => void command('RevealRemaining')}>Reveal remaining answers</button><button disabled={!enabled || board.awarded} onClick={() => void command('AwardRound')}>Award {board.pool * board.multiplier} points</button><button disabled={!enabled || !board.awarded || board.round >= board.totalRounds} onClick={() => void command('NextRound')}>Next round</button>{!board.awarded && <details><summary>Override winner</summary>{snapshot.teams.map(t => <button key={t.id} disabled={!enabled} onClick={() => void command('OverrideWinner', t.id)}>{t.name}</button>)}</details>}</>}
     <div><button disabled={!enabled || !privateState.canUndo} onClick={() => void command('Undo')}>Undo last action</button></div></section>}
-  </div>{error && <p role="alert">{error}</p>}</> : <p>Waiting for the current session...</p>}<a href="/">Back to screen selection</a></main>;
+  </div></> : !recoveryRequired && !unavailable && <p>Waiting for the current session...</p>}<a href="/">Back to screen selection</a></main>;
 }
 function App() { const path = window.location.pathname.replace(/\/$/, ''); if (path === '/host' || path === '/contestant') return <Screen host={path === '/host'} />; return <main><p className="eyebrow">A family Christmas production</p><h1>Christmas Gameshow</h1><p>Choose a screen to get started.</p><nav><a href="/host">Host screen</a><a href="/contestant">Contestant screen</a></nav></main>; }
 createRoot(document.getElementById('root')!).render(<App />);
