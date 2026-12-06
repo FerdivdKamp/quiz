@@ -30,11 +30,14 @@ Three placeholder rounds and a show configuration are in `content/`. See [the co
 
 ## Session recovery and sound
 
-Each accepted host action is saved in a local, versioned JSON log at `%LOCALAPPDATA%/ChristmasGameshow/session.json` on Windows. The server replays it on startup, including undo history. Set `Gameshow__SavePath` to choose another location. Keep this file private: it contains answer IDs and host actions. The save includes hashes of the game content; if the content changes or the log is invalid, startup fails rather than silently losing progress. To start a new show, stop the server and move or rename the saved session file. Keep the old file and matching content if you may want to restore it later.
+Each accepted host action is saved in a local, versioned JSON log at `%LOCALAPPDATA%/ChristmasGameshow/session.json` on Windows. The server replays it on startup, including undo history. Set `Gameshow__SavePath` to choose another location. Keep this file private: it contains answer IDs and host actions. The save includes hashes of the game content. If the content or session version changes, the host can start a new session; the previous save is kept beside it as a backup. Invalid or unreadable logs still prevent startup rather than silently losing progress. To start a new show, stop the server and move or rename the saved session file. Keep the old file and matching content if you may want to restore it later.
 
-On the contestant display, select **Enable audio** after opening the page, adjust the sound volume, and use **Fullscreen** for the television. Short original tones accompany live actions; reconnecting or restarting does not replay old cues. Sound and effects are initial placeholders, not the complete presentation system described in the prompt.
+On the host screen, select **Enable audio** after opening the page and adjust the sound volume. Use **Fullscreen** on the contestant display for the television. Sound plays on the host device. Short original tones accompany live actions; reconnecting or restarting does not replay old cues. Sound and effects are initial placeholders, not the complete presentation system described in the prompt.
 
 To exercise persistence, build the frontend and API, then run `node persistence-check.mjs` from `src/frontend`. The check uses an isolated temporary save.
+
+Getting rid of old session:
+`Rename-Item "$env:LOCALAPPDATA\ChristmasGameshow\session.json" "session-oud.json"`
 
 ## Jeopardy rehearsal
 

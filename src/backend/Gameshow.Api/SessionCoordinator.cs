@@ -29,6 +29,7 @@ public sealed class SessionCoordinator
     private readonly string jeopardyHash;
     private readonly string triviaHash;
     private readonly List<RecordedAction> actions = [];
+    private bool recoveryRequired;
 
     public SessionCoordinator(GameshowSession session, FamilyFeudGame game, JeopardyGame jeopardy, TriviaGame trivia, IHubContext<HostHub> hosts, IHubContext<ContestantHub> contestants, IConfiguration config)
     {
@@ -42,7 +43,7 @@ public sealed class SessionCoordinator
         {
             var log = JsonSerializer.Deserialize<ActionLog>(File.ReadAllText(savePath)) ?? throw new InvalidDataException("Empty session log.");
             if (log.Version != 1 || log.ContentHash != contentHash || log.Actions is null || (log.JeopardyHash is not null && log.JeopardyHash != jeopardyHash) || (log.TriviaHash is not null && log.TriviaHash != triviaHash))
-                throw new InvalidDataException("Session version or game content does not match the saved session.");
+            { recoveryRequired = true; return; }
             foreach (var action in log.Actions) { Apply(action); actions.Add(action); }
         }
         catch (Exception ex) when (ex is JsonException or IOException or InvalidOperationException or ArgumentException or KeyNotFoundException or OverflowException)
@@ -120,13 +121,33 @@ public sealed class SessionCoordinator
     public async Task ConnectHost(string id)
     {
         await gate.WaitAsync();
-        try { await hosts.Groups.AddToGroupAsync(id, "hosts"); await hosts.Clients.Client(id).SendAsync("Snapshot", HostSnapshot()); }
+        try { await hosts.Groups.AddToGroupAsync(id, "hosts"); if (recoveryRequired) await hosts.Clients.Client(id).SendAsync("RecoveryRequired"); else await hosts.Clients.Client(id).SendAsync("Snapshot", HostSnapshot()); }
         finally { gate.Release(); }
     }
     public async Task ConnectContestant(string id)
     {
         await gate.WaitAsync();
-        try { await contestants.Groups.AddToGroupAsync(id, "contestants"); await contestants.Clients.Client(id).SendAsync("Snapshot", PublicSnapshot()); }
+        try { await contestants.Groups.AddToGroupAsync(id, "contestants"); if (recoveryRequired) await contestants.Clients.Client(id).SendAsync("SessionUnavailable"); else await contestants.Clients.Client(id).SendAsync("Snapshot", PublicSnapshot()); }
+        finally { gate.Release(); }
+    }
+    public async Task StartNewSession()
+    {
+        await gate.WaitAsync();
+        try
+        {
+            if (!recoveryRequired) throw new HubException("There is no incompatible session to replace.");
+            var archive = savePath + ".incompatible-" + Guid.NewGuid().ToString("N");
+            try
+            {
+                File.Move(savePath, archive);
+                try { Save([]); }
+                catch { File.Move(archive, savePath); throw; }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            { throw new HubException("Could not start a new session: " + ex.Message); }
+            recoveryRequired = false;
+            await Task.WhenAll(hosts.Clients.Group("hosts").SendAsync("Snapshot", HostSnapshot()), contestants.Clients.Group("contestants").SendAsync("Snapshot", PublicSnapshot()));
+        }
         finally { gate.Release(); }
     }
     public async Task Execute(RecordedAction? action)
@@ -136,6 +157,7 @@ public sealed class SessionCoordinator
         {
             try
             {
+                if (recoveryRequired) throw new InvalidOperationException("Start a new session before using game controls.");
                 if (action is null)
                 {
                     if (actions.Count == 0) throw new InvalidOperationException("There is no action to undo.");
@@ -157,11 +179,11 @@ public sealed class SessionCoordinator
                 hosts.Clients.Group("hosts").SendAsync("Snapshot", HostSnapshot()),
                 contestants.Clients.Group("contestants").SendAsync("Snapshot", PublicSnapshot()));
             if (action is not null && action.Name is "RevealQuestion" or "RevealAnswer" or "Strike" or "StealSuccess" or "StealFailure" or "AwardRound" or "NextRound")
-                await contestants.Clients.Group("contestants").SendAsync("Presentation", action.Name);
+                await Task.WhenAll(hosts.Clients.Group("hosts").SendAsync("Presentation", action.Name), contestants.Clients.Group("contestants").SendAsync("Presentation", action.Name));
             else if (action is not null && JeopardyGame.PresentationCue(action.Name) is { } cue)
-                await contestants.Clients.Group("contestants").SendAsync("Presentation", cue);
+                await Task.WhenAll(hosts.Clients.Group("hosts").SendAsync("Presentation", cue), contestants.Clients.Group("contestants").SendAsync("Presentation", cue));
             else if (action is not null && TriviaGame.PresentationCue(action.Name) is { } triviaCue)
-                await contestants.Clients.Group("contestants").SendAsync("Presentation", triviaCue);
+                await Task.WhenAll(hosts.Clients.Group("hosts").SendAsync("Presentation", triviaCue), contestants.Clients.Group("contestants").SendAsync("Presentation", triviaCue));
         }
         finally { gate.Release(); }
     }
@@ -170,6 +192,7 @@ public sealed class SessionCoordinator
 public sealed class HostHub(SessionCoordinator coordinator) : Hub
 {
     public override async Task OnConnectedAsync() { await coordinator.ConnectHost(Context.ConnectionId); await base.OnConnectedAsync(); }
+    public Task StartNewSession() => coordinator.StartNewSession();
     public Task SetStage(PresentationStage stage) => coordinator.Execute(new("SetStage", Number: (int)stage));
     public Task AdjustScore(string teamId, int delta) => coordinator.Execute(new("AdjustScore", teamId, delta));
     public Task RevealQuestion() => coordinator.Execute(new("RevealQuestion"));
