@@ -18,7 +18,7 @@ builder.Services.AddSingleton(sp => new JeopardyGame(Path.Combine(AppContext.Bas
 builder.Services.AddSingleton(sp => new TriviaGame(Path.Combine(AppContext.BaseDirectory, "content", "trivia.json"), sp.GetRequiredService<GameshowSession>().Snapshot.Teams.Select(t => t.Id)));
 builder.Services.AddSingleton<SessionCoordinator>();
 var app = builder.Build();
-// Restore before accepting connections, and fail clearly if the save is incompatible.
+// Restore before accepting connections; incompatible saves await a host decision.
 _ = app.Services.GetRequiredService<SessionCoordinator>();
 
 app.UseDefaultFiles();

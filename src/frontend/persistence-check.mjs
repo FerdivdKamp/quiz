@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdtemp, readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import assert from 'node:assert/strict';
@@ -22,12 +22,14 @@ async function stop() { if (server && server.exitCode === null) { server.kill();
 async function waitFor(predicate) { for (let i = 0; i < 100; i++) { if (predicate()) return; await new Promise(r => setTimeout(r, 20)); } throw new Error('Timed out waiting for state'); }
 async function connect(role) {
   const connection = new HubConnectionBuilder().withUrl(`${url}/hubs/${role}`).configureLogging(LogLevel.Error).build();
-  let snapshot; const events = [];
+  let snapshot; const events = []; let recovery = false; let unavailable = false;
+  connection.on('RecoveryRequired', () => { recovery = true; });
+  connection.on('SessionUnavailable', () => { unavailable = true; });
   connection.on('Snapshot', value => { snapshot = value; });
   connection.on('Presentation', value => { events.push(value); });
   await connection.start();
-  for (let i = 0; !snapshot && i < 100; i++) await new Promise(r => setTimeout(r, 20));
-  return { connection, get snapshot() { return snapshot; }, events };
+  for (let i = 0; !snapshot && !recovery && !unavailable && i < 100; i++) await new Promise(r => setTimeout(r, 20));
+  return { connection, get snapshot() { return snapshot; }, get recovery() { return recovery; }, get unavailable() { return unavailable; }, events };
 }
 try {
   await start();
@@ -37,6 +39,7 @@ try {
   await host.connection.invoke('RevealAnswer', 'baubles');
   await host.connection.invoke('AdjustScore', 'online', 7);
   assert.deepEqual(audience.events, ['RevealQuestion', 'RevealAnswer']);
+  assert.deepEqual(host.events, audience.events);
   assert.equal(JSON.stringify(audience.snapshot).includes('Lights'), false);
   await host.connection.stop(); await audience.connection.stop(); await stop();
   await start(); host = await connect('host'); audience = await connect('contestant');
@@ -122,6 +125,31 @@ try {
   assert.equal(host.snapshot.session.trivia.awarded, false);
   await audience.connection.stop();
   await host.connection.stop();
-  console.log('Persistence, restart, undo and transient event checks passed.');
+  await stop();
+  const incompatible = JSON.parse(await readFile(save, 'utf8'));
+  incompatible.ContentHash = 'outdated';
+  const original = JSON.stringify(incompatible);
+  await writeFile(save, original);
+  await start(); host = await connect('host'); audience = await connect('contestant');
+  assert.equal(host.recovery, true);
+  assert.equal(audience.unavailable, true);
+  assert.equal(host.snapshot, undefined);
+  assert.equal(audience.snapshot, undefined);
+  await assert.rejects(host.connection.invoke('AdjustScore', 'online', 1));
+  assert.equal(await readFile(save, 'utf8'), original);
+  await host.connection.invoke('StartNewSession');
+  await waitFor(() => host.snapshot && audience.snapshot);
+  assert.equal(host.snapshot.session.teams[0].score, 0);
+  assert.equal(host.snapshot.canUndo, false);
+  const backup = (await readdir(resolve(save, '..'))).find(name => name.startsWith('session.json.incompatible-'));
+  assert.ok(backup);
+  assert.equal(await readFile(join(resolve(save, '..'), backup), 'utf8'), original);
+  await assert.rejects(host.connection.invoke('StartNewSession'));
+  await host.connection.invoke('AdjustScore', 'online', 3);
+  await audience.connection.stop(); await host.connection.stop(); await stop();
+  await start(); host = await connect('host');
+  assert.equal(host.snapshot.session.teams[0].score, 3);
+  await host.connection.stop();
+  console.log('Persistence, recovery, restart, undo and transient event checks passed.');
 } finally { await stop(); }
 
