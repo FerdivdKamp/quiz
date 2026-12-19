@@ -37,6 +37,196 @@
           "points": 7
         }
       ]
+    },
+    {
+      "id": "ronde-2",
+      "question": "Noem iets wat mensen doen als ze een kerstcadeau krijgen dat ze niet leuk vinden.",
+      "multiplier": 1,
+      "maxStrikes": 3,
+      "answers": [
+        {
+          "id": "answer-1",
+          "text": "Glimlachen",
+          "points": 30
+        },
+        {
+          "id": "answer-2",
+          "text": "\"Dank je wel\" zeggen",
+          "points": 25
+        },
+        {
+          "id": "answer-3",
+          "text": "Doen alsof ze blij zijn",
+          "points": 18
+        },
+        {
+          "id": "answer-4",
+          "text": "Het later doorgeven",
+          "points": 12
+        },
+        {
+          "id": "answer-5",
+          "text": "De bon zoeken",
+          "points": 9
+        },
+        {
+          "id": "answer-6",
+          "text": "Het in een kast leggen",
+          "points": 6
+        }
+      ]
+    },
+    {
+      "id": "ronde-3",
+      "question": "Noem een bekende superheldenfilm.",
+      "multiplier": 1,
+      "maxStrikes": 3,
+      "answers": [
+        {
+          "id": "answer-1",
+          "text": "Avengers",
+          "points": 30
+        },
+        {
+          "id": "answer-2",
+          "text": "Spider-Man",
+          "points": 25
+        },
+        {
+          "id": "answer-3",
+          "text": "Batman",
+          "points": 18
+        },
+        {
+          "id": "answer-4",
+          "text": "Superman",
+          "points": 12
+        },
+        {
+          "id": "answer-5",
+          "text": "Iron Man",
+          "points": 9
+        },
+        {
+          "id": "answer-6",
+          "text": "Guardians of the Galaxy",
+          "points": 6
+        }
+      ]
+    },
+    {
+      "id": "ronde-4",
+      "question": "Noem een superheld die geen superkrachten heeft.",
+      "multiplier": 1,
+      "maxStrikes": 3,
+      "answers": [
+        {
+          "id": "answer-1",
+          "text": "Batman",
+          "points": 35
+        },
+        {
+          "id": "answer-2",
+          "text": "Iron Man",
+          "points": 25
+        },
+        {
+          "id": "answer-3",
+          "text": "Hawkeye",
+          "points": 18
+        },
+        {
+          "id": "answer-4",
+          "text": "Black Widow",
+          "points": 12
+        },
+        {
+          "id": "answer-5",
+          "text": "Green Arrow",
+          "points": 6
+        },
+        {
+          "id": "answer-6",
+          "text": "Punisher",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "ronde-5",
+      "question": "Noem een muziekgenre waar mensen graag op dansen.",
+      "multiplier": 1,
+      "maxStrikes": 3,
+      "answers": [
+        {
+          "id": "answer-1",
+          "text": "Pop",
+          "points": 30
+        },
+        {
+          "id": "answer-2",
+          "text": "Dance / EDM",
+          "points": 25
+        },
+        {
+          "id": "answer-3",
+          "text": "Salsa",
+          "points": 15
+        },
+        {
+          "id": "answer-4",
+          "text": "Hip-hop",
+          "points": 12
+        },
+        {
+          "id": "answer-5",
+          "text": "Rock",
+          "points": 10
+        },
+        {
+          "id": "answer-6",
+          "text": "Disco",
+          "points": 8
+        }
+      ]
+    },
+    {
+      "id": "ronde-6",
+      "question": "Noem een artiest die bekendstaat om een opvallende bijnaam.",
+      "multiplier": 1,
+      "maxStrikes": 3,
+      "answers": [
+        {
+          "id": "answer-1",
+          "text": "The King of Pop – Michael Jackson",
+          "points": 25
+        },
+        {
+          "id": "answer-2",
+          "text": "The Queen of Pop – Madonna",
+          "points": 22
+        },
+        {
+          "id": "answer-3",
+          "text": "The Boss – Bruce Springsteen",
+          "points": 18
+        },
+        {
+          "id": "answer-4",
+          "text": "The Rocket Man – Elton John",
+          "points": 15
+        },
+        {
+          "id": "answer-5",
+          "text": "The Voice – Frank Sinatra",
+          "points": 12
+        },
+        {
+          "id": "answer-6",
+          "text": "The Piano Man – Billy Joel",
+          "points": 8
+        }
+      ]
     }
   ]
 }
